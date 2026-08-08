@@ -8,12 +8,6 @@ export default async function HomePage() {
   const user = await getCurrentUser();
 
   if (!user) {
-    const recentUsers = await prisma.user.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 12,
-      select: { id: true, name: true },
-    });
-
     return (
       <main>
         <SiteHeader />
@@ -29,7 +23,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="mt-10">
-            <SignInForm recentUsers={recentUsers} />
+            <SignInForm />
           </div>
         </section>
       </main>
@@ -61,8 +55,8 @@ export default async function HomePage() {
         <div className="mb-8 fade-up">
           <h1 className="display text-4xl sm:text-5xl">Hey {user.name}</h1>
           <p className="mt-2 max-w-2xl text-muted">
-            Create a trip, share the join code, and keep everyone&apos;s balances honest until
-            you&apos;re home.
+            Create a trip, share the join link or code, and keep everyone&apos;s balances honest
+            until you&apos;re home.
           </p>
         </div>
         <HomeTrips trips={trips} />
