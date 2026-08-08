@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  memberships       TripMember[]
+  createdTrips      Trip[]       @relation("TripCreator")
+  createdExpenses   Expense[]    @relation("ExpenseCreator")
+  createdSettlements Settlement[] @relation("SettlementCreator")
+}
+
+model Trip {
+  id           String   @id @default(cuid())
+  name         String
+  joinCode     String   @unique
+  baseCurrency String   @default("USD")
+  createdAt    DateTime @default(now())
+  createdById  String
+  createdBy    User     @relation("TripCreator", fields: [createdById], references: [id])
+
+  members      TripMember[]
+  expenses     Expense[]
+  settlements  Settlement[]
+  exchangeRates ExchangeRate[]
+}
+
+model TripMember {
+  id        String   @id @default(cuid())
+  tripId    String
+  userId    String
+  joinedAt  DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  paidExpenses   Expense[]      @relation("ExpensePayer")
+  splits         ExpenseSplit[]
+  settlementsFrom Settlement[]  @relation("SettlementFrom")
+  settlementsTo   Settlement[]  @relation("SettlementTo")
+
+  @@unique([tripId, userId])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  tripId      String
+  description String
+  /// Amount in minor units (cents)
+  amountCents Int
+  currency    String
+  paidById    String
+  createdById String
+  occurredAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  trip      Trip           @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  paidBy    TripMember     @relation("ExpensePayer", fields: [paidById], references: [id])
+  createdBy User           @relation("ExpenseCreator", fields: [createdById], references: [id])
+  splits    ExpenseSplit[]
+}
+
+model ExpenseSplit {
+  id          String @id @default(cuid())
+  expenseId   String
+  memberId    String
+  /// Share in minor units of the expense currency
+  shareCents  Int
+
+  expense Expense    @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  member  TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([expenseId, memberId])
+}
+
+model Settlement {
+  id          String   @id @default(cuid())
+  tripId      String
+  fromId      String
+  toId        String
+  /// Amount in minor units
+  amountCents Int
+  currency    String
+  note        String?
+  createdById String
+  occurredAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  trip      Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  from      TripMember @relation("SettlementFrom", fields: [fromId], references: [id])
+  to        TripMember @relation("SettlementTo", fields: [toId], references: [id])
+  createdBy User       @relation("SettlementCreator", fields: [createdById], references: [id])
+}
+
+/// Rates relative to USD (how many units of currency equal 1 USD).
+/// Example: EUR rate 0.92 means 1 USD = 0.92 EUR.
+model ExchangeRate {
+  id       String @id @default(cuid())
+  tripId   String
+  currency String
+  /// Units of this currency per 1 USD
+  rate     Float
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, currency])
+}
