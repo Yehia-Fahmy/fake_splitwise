@@ -75,10 +75,17 @@ export async function createTripAction(formData: FormData) {
   }
 
   let joinCode = makeJoinCode();
+  let available = false;
   for (let i = 0; i < 5; i++) {
     const clash = await prisma.trip.findUnique({ where: { joinCode } });
-    if (!clash) break;
+    if (!clash) {
+      available = true;
+      break;
+    }
     joinCode = makeJoinCode();
+  }
+  if (!available) {
+    throw new Error("Could not generate a unique join code. Please try again.");
   }
 
   const trip = await prisma.trip.create({

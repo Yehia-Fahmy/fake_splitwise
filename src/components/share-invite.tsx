@@ -8,11 +8,27 @@ type Props = {
   joinPath: string;
 };
 
+type Status = "idle" | "copied" | "shared" | "error";
+
 export function ShareInvite({ tripName, joinCode, joinPath }: Props) {
-  const [status, setStatus] = useState<"idle" | "copied" | "shared">("idle");
+  const [status, setStatus] = useState<Status>("idle");
 
   async function getJoinUrl() {
     return new URL(joinPath, window.location.origin).toString();
+  }
+
+  function flashStatus(next: Exclude<Status, "idle">, ms = 2000) {
+    setStatus(next);
+    window.setTimeout(() => setStatus("idle"), ms);
+  }
+
+  async function copyUrl(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      flashStatus("copied");
+    } catch {
+      flashStatus("error", 4000);
+    }
   }
 
   async function handleShare() {
@@ -26,35 +42,29 @@ export function ShareInvite({ tripName, joinCode, joinPath }: Props) {
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share(shareData);
-        setStatus("shared");
+        flashStatus("shared");
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
       }
     }
 
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus("copied");
-      window.setTimeout(() => setStatus("idle"), 2000);
-    } catch {
-      setStatus("idle");
-    }
+    await copyUrl(url);
   }
 
   async function handleCopy() {
     const url = await getJoinUrl();
-    try {
-      await navigator.clipboard.writeText(url);
-      setStatus("copied");
-      window.setTimeout(() => setStatus("idle"), 2000);
-    } catch {
-      setStatus("idle");
-    }
+    await copyUrl(url);
   }
 
   const label =
-    status === "copied" ? "Link copied" : status === "shared" ? "Shared" : "Share invite";
+    status === "copied"
+      ? "Link copied"
+      : status === "shared"
+        ? "Shared"
+        : status === "error"
+          ? "Couldn't copy"
+          : "Share invite";
 
   return (
     <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
@@ -62,6 +72,11 @@ export function ShareInvite({ tripName, joinCode, joinPath }: Props) {
       <p className="break-all text-sm text-muted sm:text-right">
         Link <span className="font-semibold text-ink">{joinPath}</span>
       </p>
+      {status === "error" ? (
+        <p className="text-sm text-coral sm:text-right" role="status">
+          Couldn&apos;t copy — use the link above.
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-2 sm:justify-end">
         <button type="button" className="btn btn-primary min-h-11 px-4" onClick={handleShare}>
           {label}

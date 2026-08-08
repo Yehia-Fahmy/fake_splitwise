@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SignInForm } from "@/components/sign-in-form";
 import { SiteHeader } from "@/components/site-header";
-import { joinTripAction } from "@/lib/actions";
+import { joinTripAction, signOutAction } from "@/lib/actions";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 
@@ -63,12 +62,18 @@ export default async function JoinTripPage({ params }: Props) {
                   Join trip
                 </button>
               </form>
-              <p className="text-center text-sm text-muted">
+              <div className="text-center text-sm text-muted">
                 Not {user.name}?{" "}
-                <Link href="/" className="font-semibold text-sea underline-offset-2 hover:underline">
-                  Switch person from home
-                </Link>
-              </p>
+                <form action={signOutAction} className="inline">
+                  <button
+                    type="submit"
+                    className="font-semibold text-sea underline-offset-2 hover:underline"
+                  >
+                    Sign out
+                  </button>
+                </form>{" "}
+                and join with a different name.
+              </div>
             </div>
           ) : (
             <SignInForm

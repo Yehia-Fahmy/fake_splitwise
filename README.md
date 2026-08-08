@@ -28,6 +28,9 @@ Friends open the hosted URL on any phone or laptop — no install or local build
 | Where is data stored? | PostgreSQL (local or Neon in the cloud) |
 | Persist between sessions? | Yes — trips and expenses stay in the database. A cookie remembers your name for about a year on that browser. |
 | How to invite friends? | Share the trip’s `/join/CODE` link or the 6-character code |
+| Auth? | Friends-trust only: display name + cookie. Anyone with a join link can join under any name. Use Vercel Deployment Protection if you want the whole site private. |
+
+**Breaking change from earlier SQLite builds:** local `prisma/dev.db` (or any `.db` file) does not carry over. You need PostgreSQL and a fresh migrate.
 
 ## Local development
 
@@ -50,20 +53,21 @@ Open [http://localhost:3000](http://localhost:3000).
 | --- | --- |
 | `npm run dev` | Start the local app |
 | `npm test` | Run unit tests |
-| `npm run build` | Apply migrations and create a production build |
+| `npm run build` | Production build (`prisma generate` + `next build`) |
 | `npm run db:migrate` | Create/apply migrations in development |
-| `npm run db:deploy` | Apply migrations (production / CI) |
+| `npm run db:deploy` | Apply migrations (production / one-shot deploy) |
 
 ## Deploy (Vercel + Neon)
 
 Friends only need the live URL. You deploy once; they never run `npm`.
 
 1. **Create a Neon project** at [neon.tech](https://neon.tech) and copy:
-   - the **pooled** connection string → `DATABASE_URL`
-   - the **direct** connection string → `DIRECT_URL`
-2. **Import the GitHub repo into Vercel** and add those two environment variables (Production + Preview).
-3. Deploy. The `build` script runs `prisma migrate deploy` then `next build`, so the schema is applied automatically.
-4. Open the Vercel URL on your phone, create a trip, and share the **Share invite** link with friends.
+   - the **pooled** connection string → `DATABASE_URL`, with `sslmode=require&pgbouncer=true` (e.g. `...?sslmode=require&pgbouncer=true`)
+   - the **direct** (non-pooled) connection string → `DIRECT_URL` (no `pgbouncer`)
+2. **Import the GitHub repo into Vercel** and add those two environment variables.
+   - Prefer a **separate Neon database or branch for Preview** so preview deploys do not migrate or share production data.
+3. **Apply migrations once** against the production database with `npm run db:deploy` (locally with Production env, or as a Vercel **Production-only** command). Do not rely on `npm run build` to migrate — builds no longer run `prisma migrate deploy`.
+4. Deploy. Open the Vercel URL on your phone, create a trip, and share the **Share invite** link with friends.
 
 Optional: turn on Vercel Deployment Protection if you want the whole site gated behind a shared password.
 
