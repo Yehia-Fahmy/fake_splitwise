@@ -24,22 +24,37 @@ async function seedRates(tripId: string) {
   });
 }
 
-export async function signInAction(formData: FormData) {
-  const existingId = String(formData.get("existingUserId") ?? "").trim();
-  if (existingId) {
-    const user = await prisma.user.findUnique({ where: { id: existingId } });
-    if (!user) throw new Error("User not found");
-    await setSessionUser(user.id);
-    redirect("/");
-  }
+async function joinTripForUser(userId: string, joinCodeRaw: string) {
+  const joinCode = joinCodeRaw.trim().toUpperCase();
+  if (!joinCode) throw new Error("Enter a join code");
 
+  const trip = await prisma.trip.findUnique({ where: { joinCode } });
+  if (!trip) throw new Error("No trip found for that code");
+
+  await prisma.tripMember.upsert({
+    where: { tripId_userId: { tripId: trip.id, userId } },
+    create: { tripId: trip.id, userId },
+    update: {},
+  });
+
+  return trip;
+}
+
+export async function signInAction(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   if (name.length < 1 || name.length > 40) {
     throw new Error("Name must be between 1 and 40 characters");
   }
 
+  const joinCode = String(formData.get("joinCode") ?? "").trim();
   const user = await prisma.user.create({ data: { name } });
   await setSessionUser(user.id);
+
+  if (joinCode) {
+    const trip = await joinTripForUser(user.id, joinCode);
+    redirect(`/trips/${trip.id}`);
+  }
+
   redirect("/");
 }
 
@@ -81,20 +96,8 @@ export async function createTripAction(formData: FormData) {
 
 export async function joinTripAction(formData: FormData) {
   const user = await requireUser();
-  const joinCode = String(formData.get("joinCode") ?? "")
-    .trim()
-    .toUpperCase();
-  if (!joinCode) throw new Error("Enter a join code");
-
-  const trip = await prisma.trip.findUnique({ where: { joinCode } });
-  if (!trip) throw new Error("No trip found for that code");
-
-  await prisma.tripMember.upsert({
-    where: { tripId_userId: { tripId: trip.id, userId: user.id } },
-    create: { tripId: trip.id, userId: user.id },
-    update: {},
-  });
-
+  const joinCode = String(formData.get("joinCode") ?? "");
+  const trip = await joinTripForUser(user.id, joinCode);
   redirect(`/trips/${trip.id}`);
 }
 

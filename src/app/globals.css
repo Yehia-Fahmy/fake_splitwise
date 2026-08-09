@@ -40,6 +40,10 @@ body {
   min-height: 100%;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   color: var(--ink);
@@ -49,6 +53,7 @@ body {
     radial-gradient(900px 500px at 100% 0%, rgba(196, 92, 58, 0.14), transparent 50%),
     linear-gradient(180deg, #f7f3ea 0%, #efe7d8 48%, #e8f0ee 100%);
   background-attachment: fixed;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 body::before {
@@ -77,8 +82,16 @@ textarea {
 }
 
 .shell {
-  width: min(1080px, calc(100% - 2rem));
+  width: min(1080px, calc(100% - 1.25rem));
   margin: 0 auto;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+@media (min-width: 640px) {
+  .shell {
+    width: min(1080px, calc(100% - 2rem));
+  }
 }
 
 .display {
@@ -120,9 +133,11 @@ textarea {
   gap: 0.5rem;
   border: none;
   border-radius: 999px;
-  padding: 0.8rem 1.25rem;
+  padding: 0.85rem 1.25rem;
+  min-height: 2.75rem;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -171,9 +186,11 @@ textarea {
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.8);
   border-radius: 12px;
-  padding: 0.75rem 0.9rem;
+  padding: 0.85rem 0.9rem;
+  min-height: 2.75rem;
   color: var(--ink);
   outline: none;
+  font-size: 1rem;
 }
 
 .field input:focus,
@@ -204,10 +221,12 @@ textarea {
 }
 
 .tab {
-  padding: 0.65rem 1rem;
+  padding: 0.7rem 1rem;
+  min-height: 2.5rem;
   border-radius: 999px;
   color: var(--muted);
   font-weight: 600;
+  touch-action: manipulation;
 }
 
 .tab[data-active="true"] {

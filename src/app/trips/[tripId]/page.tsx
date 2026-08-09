@@ -4,6 +4,7 @@ import { BalancesPanel } from "@/components/balances-panel";
 import { ExpenseForm } from "@/components/expense-form";
 import { RatesForm } from "@/components/rates-form";
 import { SettlementForm } from "@/components/settlement-form";
+import { ShareInvite } from "@/components/share-invite";
 import { SiteHeader } from "@/components/site-header";
 import { Timeline } from "@/components/timeline";
 import { TripTabs } from "@/components/trip-tabs";
@@ -42,14 +43,18 @@ export default async function TripPage({ params, searchParams }: Props) {
           <Link href="/" className="text-sm font-semibold text-muted hover:text-ink">
             ← All trips
           </Link>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-            <div>
+          <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+            <div className="min-w-0">
               <h1 className="display text-4xl sm:text-5xl">{bundle.trip.name}</h1>
               <p className="mt-2 text-muted">
                 {members.length} people · base {bundle.trip.baseCurrency}
               </p>
             </div>
-            <div className="chip text-base">Join code {bundle.trip.joinCode}</div>
+            <ShareInvite
+              tripName={bundle.trip.name}
+              joinCode={bundle.trip.joinCode}
+              joinPath={`/join/${bundle.trip.joinCode}`}
+            />
           </div>
         </div>
 

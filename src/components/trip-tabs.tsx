@@ -18,12 +18,12 @@ export function TripTabs({
   currency: string;
 }) {
   return (
-    <nav className="flex flex-wrap gap-2">
+    <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {TABS.map((tab) => (
         <Link
           key={tab.id}
           href={`/trips/${tripId}?tab=${tab.id}&currency=${currency}`}
-          className="tab"
+          className="tab shrink-0 whitespace-nowrap"
           data-active={active === tab.id}
         >
           {tab.label}

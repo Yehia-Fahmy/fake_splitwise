@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 
-# sqlite
+# local databases
 /prisma/*.db
 /prisma/*.db-journal
 *.db

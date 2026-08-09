@@ -18,6 +18,12 @@ export const metadata: Metadata = {
     "A lightweight Splitwise-style app for trips: split expenses, track who owes whom, settle up, and view balances in any currency.",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover" as const,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
