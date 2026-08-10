@@ -47,6 +47,20 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Troubleshooting
+
+- **`Cannot find module '../lightningcss.darwin-arm64.node'`** (or similar platform binary): optional native deps were not installed for this machine (common after copying `node_modules` or switching OS/arch). Fix with a clean install:
+
+```bash
+rm -rf node_modules .next
+npm install
+npm run db:migrate
+npm run dev
+```
+
+- **Old SQLite `.env`**: if `DATABASE_URL` is still `file:./dev.db`, replace it with Postgres URLs from `.env.example`. SQLite is no longer supported.
+- **Database connection errors**: ensure Postgres (or Neon) is running and both `DATABASE_URL` and `DIRECT_URL` point at it.
+
 ### Useful scripts
 
 | Command | Description |
